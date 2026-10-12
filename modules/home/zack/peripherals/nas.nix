@@ -5,7 +5,7 @@
       user          = "zack";
       uid           = 1000;
       gid           = 100;
-      host          = "192.168.178.145";
+      host          = "DS220j.local";
       share         = "homes";
       synologyDrive = true;
     };
