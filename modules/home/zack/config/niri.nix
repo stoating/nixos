@@ -51,7 +51,8 @@ in {
       "Print".spawn-sh = ''grim -g "$(slurp)" - | wl-copy'';
 
       # --- Launchers ---
-      "Mod+Return".spawn-sh = lib.getExe pkgs.ghostty;
+      "Mod+Return".spawn-sh = "rex-rune";
+      "Mod+Shift+Return".spawn-sh = lib.getExe pkgs.ghostty;
       "Mod+G".spawn-sh      = lib.getExe pkgs.google-chrome;
       "Mod+S".spawn-sh      = launcher-command;
       "Mod+Y".spawn-sh      = lib.getExe pkgs.pear-desktop;

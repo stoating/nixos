@@ -57,9 +57,9 @@
           self.homeModules.zacks-vscode
           self.homeModules.zacks-xdg
           self.homeModules.zacks-fzf
-          self.homeModules.zacks-theme
           self.homeModules.zacks-zsh
           self.homeModules.zacks-ssh
+          self.homeModules.zacks-nh
         ];
 
         backup.programs.restic.enable = true;
@@ -78,8 +78,6 @@
         };
 
         containers.programs = {
-          docker.enable         = true;
-          podman.enable         = true;
           podman-desktop.enable = true;
         };
 
@@ -90,6 +88,8 @@
           direnv.enable  = true;
           devenv.enable  = true;
           delta.enable   = true;
+          nvd.enable     = true;
+          nh.enable      = true;
         };
 
         development.languages = {
@@ -133,6 +133,8 @@
         files.programs = {
           fd.enable      = true;
           ripgrep.enable = true;
+          eza.enable     = true;
+          dust.enable    = true;
           yazi.enable    = true;
           mc.enable      = true;
         };
@@ -160,8 +162,10 @@
         };
 
         terminal.programs = {
-          tmux.enable    = true;
-          ghostty.enable = true;
+          tmux.enable     = true;
+          ghostty.enable  = true;
+          rex.enable      = true;
+          rex-rune.enable = true;
         };
 
         media.programs = {

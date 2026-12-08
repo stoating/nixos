@@ -8,7 +8,7 @@
 
     options.shell-cli.programs = {
       zsh.enable      = lib.mkEnableOption "zsh";
-      fish.enable     = lib.mkEnableOption "fish desktop";
+      fish.enable     = lib.mkEnableOption "fish";
       nushell.enable  = lib.mkEnableOption "nushell";
     };
   };

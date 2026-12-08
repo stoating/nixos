@@ -1,4 +1,0 @@
-{ ... }: {
-  flake.homeModules.zacks-theme = { ... }: {
-  };
-}

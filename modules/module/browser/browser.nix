@@ -8,7 +8,7 @@
 
     options.browser.programs = {
       chrome.enable   = lib.mkEnableOption "Google Chrome (proprietary)";
-      chromium.enable = lib.mkEnableOption "Google Chrome";
+      chromium.enable = lib.mkEnableOption "Chromium";
       firefox.enable  = lib.mkEnableOption "Firefox";
     };
   };

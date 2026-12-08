@@ -36,10 +36,12 @@
       substituters = [
         "https://cache.nixos.org"
         "https://devenv.cachix.org"
+        "https://rex-rune.cachix.org"
       ];
       trusted-public-keys = [
         "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
         "devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw="
+        "rex-rune.cachix.org-1:a4YAUumUdnqntmKL5x1x7tg5v6JQ7Th2S8oBIZlO71E="
       ];
     };
 
@@ -80,6 +82,7 @@
       description  = "zack";
       extraGroups  = [ "networkmanager" "wheel" "video" "docker" ];
       linger       = true;  # user services keep running without a login session
+      shell        = pkgs.zsh;
     };
 
     services = {
@@ -137,6 +140,10 @@
     };
 
     systemd.settings.Manager.DefaultTimeoutStopSec = "5s";
+
+    # Must be system-level: registers zsh in /etc/shells for the login shell.
+    # Plugins and config stay in the home-manager zsh module.
+    programs.zsh.enable = true;
 
     # keep by count, not age: rebuilds are irregular, so an age window can
     # leave only 1–2 generations. nix-collect-garbage has no "keep N", so

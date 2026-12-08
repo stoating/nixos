@@ -75,20 +75,21 @@ Options live under `config.<category>.programs.<tool>.enable`. Enable them in `m
 | `ai` | claude-code, claude-desktop, codex, whisper-cpp |
 | `backup` | restic |
 | `browser` | chrome, chromium, firefox |
-| `containers` | docker, podman, podman-desktop |
+| `containers` | podman-desktop (docker/podman engines are system-level `virtualisation.*`) |
 | `data` | jq, yq |
-| `development` | git, gh, lazygit, direnv, devenv, delta |
+| `development` | git, gh, lazygit, direnv, devenv, delta, nvd, nh |
 | `development.languages` | python, clojure, nodejs, jdk |
 | `development.language-tools` | uv, clj-kondo |
 | `editor` | vscode, vim, neovim, emacs |
-| `files` | fd, ripgrep, yazi, mc |
-| `media` | asciinema, auto-editor, ffmpeg, discord, kdenlive, obs-studio, pear-desktop |
-| `monitoring` | btop, bandwhich, gping |
+| `files` | fd, ripgrep, yazi, mc, eza, dust |
+| `media` | asciinema, auto-editor, ffmpeg, discord, kdenlive, mpv, obs-studio, pear-desktop, rapid-photo-downloader, grim, slurp, wl-clipboard |
+| `monitoring` | btop, bandwhich, gping, fastfetch |
 | `passwords` | keepassxc |
 | `productivity` | libreoffice, onlyoffice, wpsoffice |
 | `shell-cli` | zsh, fish, nushell |
-| `shell-tools` | atuin, fzf, zoxide, navi, tldr, starship, comma |
-| `terminal` | tmux, ghostty |
+| `shell-tools` | atuin, fzf, zoxide, navi, tldr, starship |
+| `database` | nix-index (+ comma with prebuilt index, via nix-index-database) |
+| `terminal` | tmux, ghostty, rex, rex-rune |
 | `theming` | bat, cursor, gtk |
 | `compositor` | nixosModule — `compositor.type = "niri"` |
 | `shell-desktop` | nixosModule — `shell-desktop.type = "noctalia"` |
@@ -98,7 +99,7 @@ Options live under `config.<category>.programs.<tool>.enable`. Enable them in `m
 Shared settings are exported as `flake.lib.*` from `modules/home/common/config/`:
 
 - `self.lib.monitors` — connector names for HP external (`DP-1`) and built-in (`eDP-2`)
-- `self.lib.theme` — Nord color palette, opacity, and derived values
+- `self.lib.theme` — active theme (Ayu; Nord also defined): palette, cursor, opacity, per-app theme names
 
 User configs overlay them with `lib.recursiveUpdate`.
 

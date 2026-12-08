@@ -19,6 +19,15 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Rex terminal multiplexer (Superlogical): server + CLI, prebuilt binary
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # Unofficial Linux GUI client for Rex. Keeps its own nixpkgs pin so
+    # rex-rune.cachix.org hits; following ours would force a Rust source build.
+    rex-rune.url = "github:shuv1337/rex-rune";
+
     claude-desktop.url = "github:k3d3/claude-desktop-linux-flake";
     nixos-management-skill.url = "github:michalzubkowicz/nixos-management-skill";
     nixos-management-skill.flake = false;

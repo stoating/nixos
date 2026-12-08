@@ -49,7 +49,7 @@ modules/
   home/
     common/config/
       monitors.nix                     # flake.lib.monitors = {hp, fw} connector names
-      theme.nix                        # flake.lib.theme = {colors, opacity, ...} (Nord)
+      theme.nix                        # flake.lib.theme = {colors, cursor, opacity, ...} (active: Ayu)
     zack/
       home.nix                         # wires all nixosModules + homeModules for user zack
       config/<tool>.nix                # user overrides (flake.homeModules.zacks-<tool>)
@@ -61,7 +61,7 @@ modules/
     <category>.nix                     # root module: options interface + imports all tools
     packages/<tool>.nix                # tool sub-module: package + default config
   peripherals/
-    peripherals.nix                    # aggregates keyboard, monitors, nas, printer, wally-cli
+    peripherals.nix                    # aggregates keyboard, monitors, nas, printer, iphone, wally-cli
     keyboard/keyboard.nix              # config.keyboard.xkb.{layout,variant} options
     monitors/monitors.nix              # config.monitors[] schema
     nas/nas.nix                        # SMB mount options
@@ -77,21 +77,24 @@ All homeModules unless noted. Options live under `config.<category>.programs.<to
 | `ai` | claude-code, claude-desktop, codex, whisper-cpp |
 | `backup` | restic |
 | `browser` | chrome, chromium, firefox |
-| `containers` | docker, podman, podman-desktop |
+| `containers` | podman-desktop (docker/podman engines are system-level `virtualisation.*`) |
 | `data` | jq, yq |
-| `development` | **programs:** git, gh, lazygit, direnv, devenv, delta — **languages:** python, clojure, nodejs, jdk — **language-tools:** uv, clj-kondo |
+| `development` | **programs:** git, gh, lazygit, direnv, devenv, delta, nvd, nh — **languages:** python, clojure, nodejs, jdk — **language-tools:** uv, clj-kondo |
 | `editor` | vscode, vim, neovim, emacs |
-| `files` | fd, ripgrep, yazi, mc |
-| `media` | asciinema, auto-editor, ffmpeg, discord, kdenlive, obs-studio, pear-desktop |
-| `monitoring` | btop, bandwhich, gping |
+| `files` | fd, ripgrep, yazi, mc, eza, dust |
+| `media` | asciinema, auto-editor, ffmpeg, discord, kdenlive, mpv, obs-studio, pear-desktop, rapid-photo-downloader, grim, slurp, wl-clipboard |
+| `monitoring` | btop, bandwhich, gping, fastfetch |
 | `passwords` | keepassxc |
 | `productivity` | libreoffice, onlyoffice, wpsoffice |
 | `shell-cli` | zsh, fish, nushell |
-| `shell-tools` | atuin, fzf, zoxide, navi, tldr, starship, comma |
-| `terminal` | tmux, ghostty |
+| `shell-tools` | atuin, fzf, zoxide, navi, tldr, starship |
+| `database` | nix-index (+ comma with prebuilt index, via nix-index-database) |
+| `terminal` | tmux, ghostty, rex (server + CLI, user service), rex-rune (GUI client; `Mod+Return`) |
 | `theming` | bat, cursor, gtk (self-contained; see below) |
 | `compositor` | **nixosModule** — `config.compositor.type` enum (currently: "niri") |
 | `shell-desktop` | **nixosModule** — `config.shell-desktop.type` string (currently: "noctalia") |
+| `networking` | **nixosModule** — tailscale |
+| `startup` | **nixosModule** — elegant-grub2, plymouth, nwg-hello (greetd); host values in `hosts/framework/startup/` |
 
 ### Module wrapper pattern
 
@@ -210,7 +213,7 @@ This avoids the need for `nix shell -p <pkg> --command <tool>` boilerplate.
 | Shell | `zsh` |
 | Compositor | `niri` (Wayland) |
 | Desktop shell | `noctalia` |
-| Display manager | GDM |
+| Display manager | greetd + nwg-hello |
 | Audio | PipeWire (ALSA + Pulse) |
 | Keyboard layout | `de` |
 | Monitors | `DP-1` (HP external) + `eDP-2` (built-in, scale 1.5) |
@@ -218,4 +221,4 @@ This avoids the need for `nix shell -p <pkg> --command <tool>` boilerplate.
 | Printer | Brother MFC-J4340DW at 192.168.178.50 |
 | Timezone | `Europe/Berlin` |
 | State version | `25.11` — do not change unless intentionally migrating |
-| Theme | Nord (colors, GTK: Nordic, bat/delta/vscode/ghostty all Nord) |
+| Theme | Ayu Mirage (switch via `name` in `home/common/config/theme.nix`; Nord also defined) |

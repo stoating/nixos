@@ -15,6 +15,8 @@
         theme = ${theme.ghostty}
         background-opacity = ${opacity}
         background-blur-radius = 20
+        # Windows-terminal style: right-click copies a selection, else pastes.
+        right-click-action = copy-or-paste
       '';
     };
   };

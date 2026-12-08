@@ -7,6 +7,8 @@
       self.homeModules.direnv
       self.homeModules.devenv
       self.homeModules.delta
+      self.homeModules.nvd
+      self.homeModules.nh
       self.homeModules.python
       self.homeModules.uv
       self.homeModules.clojure
@@ -23,6 +25,8 @@
         direnv.enable  = lib.mkEnableOption "direnv";
         devenv.enable  = lib.mkEnableOption "devenv";
         delta.enable   = lib.mkEnableOption "delta";
+        nvd.enable     = lib.mkEnableOption "nvd (Nix generation diff)";
+        nh.enable      = lib.mkEnableOption "nh (nixos-rebuild wrapper)";
       };
       languages = {
         python.enable  = lib.mkEnableOption "Python 3";

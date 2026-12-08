@@ -110,6 +110,8 @@
         "editor.renderControlCharacters" = true;
         "editor.rulers" = [ 80 120 ];
         "terminal.integrated.defaultProfile.linux" = "zsh";
+        # Right-click copies a selection, else pastes (Linux default: context menu).
+        "terminal.integrated.rightClickBehavior" = "copyPaste";
         "markdownlint.config" = {
           "MD022" = false;
           "MD031" = false;

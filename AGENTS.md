@@ -98,24 +98,27 @@ Current categories:
 - `ai`: claude-code, claude-desktop, codex, whisper-cpp
 - `backup`: restic
 - `browser`: chrome, chromium, firefox
-- `containers`: docker, podman, podman-desktop
+- `containers`: podman-desktop (docker/podman engines are system-level
+  `virtualisation.*`)
 - `data`: jq, yq
-- `development`: git, gh, lazygit, direnv, devenv, delta, python, clojure,
+- `development`: git, gh, lazygit, direnv, devenv, delta, nvd, nh, python, clojure,
   nodejs, jdk — language-tools: uv, clj-kondo
 - `editor`: vscode, vim, neovim, emacs
-- `files`: fd, ripgrep, yazi, mc
-- `media`: asciinema, auto-editor, ffmpeg, discord, kdenlive, obs-studio,
-  pear-desktop
-- `monitoring`: btop, bandwhich, gping
+- `files`: fd, ripgrep, yazi, mc, eza, dust
+- `media`: asciinema, auto-editor, ffmpeg, discord, kdenlive, mpv,
+  obs-studio, pear-desktop, rapid-photo-downloader, grim, slurp, wl-clipboard
+- `monitoring`: btop, bandwhich, gping, fastfetch
 - `passwords`: keepassxc
 - `productivity`: libreoffice, onlyoffice, wpsoffice
 - `shell-cli`: zsh, fish, nushell
-- `shell-tools`: atuin, fzf, zoxide, navi, tldr, starship,
-  comma
-- `terminal`: tmux, ghostty
+- `shell-tools`: atuin, fzf, zoxide, navi, tldr, starship
+- `database`: nix-index (+ comma with prebuilt index, via nix-index-database)
+- `terminal`: tmux, ghostty, rex, rex-rune
 - `theming`: bat, cursor, gtk
 - `compositor`: NixOS module, selected with `config.compositor.type`
 - `shell-desktop`: NixOS module, selected with `config.shell-desktop.type`
+- `networking`: NixOS module — tailscale
+- `startup`: NixOS module — elegant-grub2, plymouth, nwg-hello (greetd)
 
 ## Flake Module Wrapper Pattern
 
@@ -266,7 +269,7 @@ them.
 - Shell: `zsh`
 - Compositor: `niri` on Wayland
 - Desktop shell: `noctalia`
-- Display manager: GDM
+- Display manager: greetd + nwg-hello
 - Audio: PipeWire with ALSA and Pulse
 - Keyboard layout: `de`
 - Monitors: `DP-1` HP external and `eDP-2` built-in at scale `1.5`
@@ -274,4 +277,5 @@ them.
 - Printer: Brother MFC-J4340DW at `192.168.178.50`
 - Timezone: `Europe/Berlin`
 - State version: `25.11`; do not change unless intentionally migrating
-- Theme: Nord across GTK, bat, delta, VSCode, and ghostty
+- Theme: Ayu Mirage across GTK, bat, delta, VSCode, ghostty, noctalia
+  (switch via `name` in `modules/home/common/config/theme.nix`)

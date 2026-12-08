@@ -1,8 +1,8 @@
-{ inputs, config, ... }:
+{ self, inputs, config, ... }:
 let
   shell-desktop = config.flake.shell-desktop.program;
-  cursor-name   = config.flake.theming.cursor.name;
-  cursor-size   = config.flake.theming.cursor.size;
+  cursor-name   = self.lib.theme.cursor.name;
+  cursor-size   = self.lib.theme.cursor.size;
 in {
   flake.nixosModules.niri = { pkgs, lib, config, ... }:
   let

@@ -65,6 +65,10 @@ let
 in {
   flake.lib.theme = active // {
     inherit name;
+    cursor = {
+      name = "GoogleDot-Black";
+      size = 16;
+    };
     opacity = {
       terminal               = "0.90";
       editor                 = "0.95";
