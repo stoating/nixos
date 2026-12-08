@@ -10,9 +10,14 @@
     boot = {
       kernelParams = [ "quiet" "udev.log_level=3" "systemd.show_status=auto" ];
       consoleLogLevel = 3;
-      initrd = {
-        luks.devices."luks-e13d7e39-2fc5-4ce4-8f3c-420e2197a26b".device =
-          "/dev/disk/by-uuid/e13d7e39-2fc5-4ce4-8f3c-420e2197a26b";
+      # Unlock via TPM2 (enrolled with systemd-cryptenroll); falls back to the
+      # passphrase if the TPM refuses, e.g. after a firmware update.
+      initrd.luks.devices = {
+        "luks-fc9114b1-0781-498c-90ba-02ca49773a28".crypttabExtraOpts = [ "tpm2-device=auto" ];  # root; device in hardware.nix
+        "luks-e13d7e39-2fc5-4ce4-8f3c-420e2197a26b" = {                                       # swap
+          device            = "/dev/disk/by-uuid/e13d7e39-2fc5-4ce4-8f3c-420e2197a26b";
+          crypttabExtraOpts = [ "tpm2-device=auto" ];
+        };
       };
     };
 
@@ -74,9 +79,16 @@
       isNormalUser = true;
       description  = "zack";
       extraGroups  = [ "networkmanager" "wheel" "video" "docker" ];
+      linger       = true;  # user services keep running without a login session
     };
 
     services = {
+      # Stay up on AC for remote work over Tailscale; still sleep on battery.
+      logind.settings.Login = {
+        HandleLidSwitch              = "suspend";
+        HandleLidSwitchExternalPower = "ignore";
+        HandleLidSwitchDocked        = "ignore";
+      };
       openssh = {
         enable = true;
         settings = {
@@ -113,7 +125,10 @@
 
     security = {
       rtkit.enable = true;
-      sudo.wheelNeedsPassword = true;
+      sudo = {
+        wheelNeedsPassword = true;
+        extraConfig = "Defaults pwfeedback";
+      };
     };
 
     virtualisation = {

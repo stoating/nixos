@@ -8,6 +8,12 @@
 
       accessibility.font_scale = 0.85;
 
+      bar.default = {
+        margin_ends       = 0;
+        radius_top_left   = 0;
+        radius_top_right  = 0;
+      };
+
       location.address = "Stuttgart, DE";
 
       theme = {

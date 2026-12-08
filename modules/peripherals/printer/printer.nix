@@ -44,6 +44,9 @@
         enable   = true;
         browsing = config.printers.browsing;
         drivers  = [ pkgs.cups-filters ];
+        # Defaults to on with Avahi (needed by the NAS module); it would add a
+        # duplicate implicitclass:// queue for every declared printer.
+        browsed.enable = false;
       };
 
       hardware.printers = {
