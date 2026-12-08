@@ -55,7 +55,6 @@ modules/
 | `flake-parts` | Structures flake outputs |
 | `import-tree` | Auto-discovers `modules/**/*.nix` |
 | `home-manager` | Integrated (follows nixpkgs) |
-| `noctalia` | Desktop shell (pinned v4.7.2) |
 | `wrapper-modules` | Wraps niri with custom settings |
 | `claude-desktop` | Claude Desktop Linux build |
 | `vscode` | Follows nixpkgs by default; pin by changing URL |
@@ -64,7 +63,6 @@ modules/
 
 | Cache | Where configured |
 |-------|-----------------|
-| `noctalia.cachix.org` | `flake.nix` nixConfig |
 | `cache.nixos.org` | `configuration.nix` nix.settings |
 | `devenv.cachix.org` | `configuration.nix` nix.settings |
 
@@ -89,7 +87,7 @@ Options live under `config.<category>.programs.<tool>.enable`. Enable them in `m
 | `passwords` | keepassxc |
 | `productivity` | libreoffice, onlyoffice, wpsoffice |
 | `shell-cli` | zsh, fish, nushell |
-| `shell-tools` | atuin, atuin-desktop, fzf, zoxide, navi, tldr, starship, comma |
+| `shell-tools` | atuin, fzf, zoxide, navi, tldr, starship, comma |
 | `terminal` | tmux, ghostty |
 | `theming` | bat, cursor, gtk |
 | `compositor` | nixosModule — `compositor.type = "niri"` |
@@ -101,7 +99,6 @@ Shared settings are exported as `flake.lib.*` from `modules/home/common/config/`
 
 - `self.lib.monitors` — connector names for HP external (`DP-1`) and built-in (`eDP-2`)
 - `self.lib.theme` — Nord color palette, opacity, and derived values
-- `self.lib.noctalia.commonSettings` — 400+ line noctalia defaults
 
 User configs overlay them with `lib.recursiveUpdate`.
 

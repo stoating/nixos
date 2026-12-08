@@ -11,8 +11,6 @@
       kernelParams = [ "quiet" "udev.log_level=3" "systemd.show_status=auto" ];
       consoleLogLevel = 3;
       initrd = {
-        verbose = false;
-        systemd.enable = true;
         luks.devices."luks-e13d7e39-2fc5-4ce4-8f3c-420e2197a26b".device =
           "/dev/disk/by-uuid/e13d7e39-2fc5-4ce4-8f3c-420e2197a26b";
       };

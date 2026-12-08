@@ -11,9 +11,9 @@
     };
 
     flake.shell-desktop.program =
-      lib.mkIf (config.flake.shell-desktop.type == "noctalia") "noctalia-shell";
+      lib.mkIf (config.flake.shell-desktop.type == "noctalia") "noctalia";
     flake.shell-desktop.launcher-command =
-      lib.mkIf (config.flake.shell-desktop.type == "noctalia") "noctalia-shell ipc call launcher toggle";
+      lib.mkIf (config.flake.shell-desktop.type == "noctalia") "noctalia msg panel-toggle launcher";
   };
 
   options.flake.shell-desktop = {

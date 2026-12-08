@@ -75,11 +75,11 @@ in {
       "Mod+BracketRight".consume-or-expel-window-right = _: {};
 
       # --- Session ---
-      "Mod+L".spawn = [ "noctalia-shell" "ipc" "call" "lockScreen" "lock" ];
+      "Mod+L".spawn = [ "noctalia" "msg" "session" "lock" ];
       "Mod+Shift+S".spawn        = [ "systemctl" "suspend" ];
 
       # --- Wallpaper ---
-      "Mod+Shift+W".spawn = [ "noctalia-shell" "ipc" "call" "wallpaper" "random" "" ];
+      "Mod+Shift+W".spawn = [ "noctalia" "msg" "wallpaper-random" ];
 
       # --- Workspaces ---
       "Mod+Up".focus-workspace-up                    = _: {};

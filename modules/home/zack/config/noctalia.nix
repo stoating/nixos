@@ -1,58 +1,30 @@
 { self, ... }: {
-  flake.homeModules.zacks-noctalia = { lib, pkgs, ... }: {
-    programs.noctalia-shell.settings = lib.recursiveUpdate self.lib.noctalia.commonSettings {
-      settingsVersion = 59;
-      general.avatarImage = "/home/zack/pictures/profile/stoat.png";
-      location.name      = "Stuttgart, DE";
-      wallpaper.directory       = "/home/zack/pictures/wallpapers";
-      wallpaper.automationEnabled = true;
-      wallpaper.randomIntervalSec = 600;
-
-      noctaliaPerformance.disableWallpaper = false;
-
-      bar = {
-        barType = "framed";
-        density = "compact";
+  flake.homeModules.zacks-noctalia = { pkgs, ... }: {
+    programs.noctalia.settings = {
+      shell = {
+        avatar_path = "/home/zack/pictures/profile/stoat.png";
+        font_family = "Adwaita Sans";
       };
 
-      ui = {
-        fontDefault      = "Adwaita Sans";
-        fontFixed        = "Adwaita Mono";
-        fontDefaultScale = 0.85;
-        fontFixedScale   = 0.85;
+      accessibility.font_scale = 0.85;
+
+      location.address = "Stuttgart, DE";
+
+      theme = {
+        source  = "builtin";
+        builtin = self.lib.theme.noctalia;
       };
 
-      appLauncher = {
-        enableClipboardHistory = true;
-      };
-
-      colorSchemes = {
-        predefinedScheme = self.lib.theme.noctalia;
-      };
-
-      hooks = {
-        enabled = true;
-        startup = "${pkgs.brightnessctl}/bin/brightnessctl set 60%";
-      };
-
-      sessionMenu = {
-        largeButtonsStyle  = false;
-        countdownDuration  = 5000;
-      };
-
-      idle = {
-        enabled = true;
-      };
-    };
-
-    home.file.".cache/noctalia/wallpapers.json" = {
-      text = builtins.toJSON {
-        defaultWallpaper = "/home/zack/pictures/wallpapers/wallpaper.jpg";
-        wallpapers = {
-          "DP-1"  = "/home/zack/pictures/wallpapers/wallpaper.jpg";
-          "eDP-2" = "/home/zack/pictures/wallpapers/wallpaper.jpg";
+      wallpaper = {
+        directory    = "/home/zack/pictures/wallpapers";
+        default.path = "/home/zack/pictures/wallpapers/wallpaper.jpg";
+        automation = {
+          enabled          = true;
+          interval_seconds = 600;
         };
       };
+
+      hooks.started = [ "${pkgs.brightnessctl}/bin/brightnessctl set 60%" ];
     };
   };
 }

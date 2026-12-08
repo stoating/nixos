@@ -57,14 +57,12 @@ Important inputs:
 - `flake-parts`: structures flake outputs
 - `import-tree`: auto-discovers `modules/**/*.nix`
 - `home-manager`: integrated through `nixosModules.home-manager`
-- `noctalia`: desktop shell package pinned to `v4.7.2`
 - `wrapper-modules`: wraps `niri` with custom settings
 - `claude-desktop`: Claude Desktop Linux build
 - `vscode`: follows `nixpkgs` by default
 
 Binary caches:
 
-- `noctalia.cachix.org`: configured in `flake.nix`
 - `cache.nixos.org`: configured in host `configuration.nix`
 - `devenv.cachix.org`: configured in host `configuration.nix`
 
@@ -112,7 +110,7 @@ Current categories:
 - `passwords`: keepassxc
 - `productivity`: libreoffice, onlyoffice, wpsoffice
 - `shell-cli`: zsh, fish, nushell
-- `shell-tools`: atuin, atuin-desktop, fzf, zoxide, navi, tldr, starship,
+- `shell-tools`: atuin, fzf, zoxide, navi, tldr, starship,
   comma
 - `terminal`: tmux, ghostty
 - `theming`: bat, cursor, gtk
@@ -219,7 +217,6 @@ Current exports:
 
 - `self.lib.monitors`
 - `self.lib.theme`
-- `self.lib.noctalia.commonSettings`
 
 ## Naming
 

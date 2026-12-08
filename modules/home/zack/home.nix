@@ -152,7 +152,6 @@
 
         shell-tools.programs = {
           atuin.enable         = true;
-          atuin-desktop.enable = true;
           fzf.enable           = true;
           navi.enable          = true;
           starship.enable      = true;
