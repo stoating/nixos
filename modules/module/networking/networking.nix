@@ -1,11 +1,13 @@
 { self, ... }: {
   flake.nixosModules.networking = { lib, ... }: {
     imports = [
+      self.nixosModules.ausweisapp
       self.nixosModules.tailscale
     ];
 
     options.networking.programs = {
-      tailscale.enable = lib.mkEnableOption "tailscale";
+      ausweisapp.enable = lib.mkEnableOption "AusweisApp (German eID)";
+      tailscale.enable  = lib.mkEnableOption "tailscale";
     };
   };
 }

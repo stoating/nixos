@@ -21,7 +21,8 @@
     shell-desktop.type = "noctalia";
 
     # System-level networking services
-    networking.programs.tailscale.enable = true;
+    networking.programs.tailscale.enable  = true;
+    networking.programs.ausweisapp.enable = true;
 
     home-manager = {
       useGlobalPkgs = true;

@@ -93,7 +93,7 @@ All homeModules unless noted. Options live under `config.<category>.programs.<to
 | `theming` | bat, cursor, gtk (self-contained; see below) |
 | `compositor` | **nixosModule** — `config.compositor.type` enum (currently: "niri") |
 | `shell-desktop` | **nixosModule** — `config.shell-desktop.type` string (currently: "noctalia") |
-| `networking` | **nixosModule** — tailscale |
+| `networking` | **nixosModule** — tailscale, ausweisapp (opens UDP 24727 for phone-as-card-reader) |
 | `startup` | **nixosModule** — elegant-grub2, plymouth, nwg-hello (greetd); host values in `hosts/framework/startup/` |
 
 ### Module wrapper pattern
