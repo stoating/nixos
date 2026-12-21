@@ -15,25 +15,18 @@
           "Nord" = arcticicestudio.nord-visual-studio-code;
           "Ayu"  = teabyii.ayu;
         }.${theme.name})
-        (anthropic.claude-code.overrideAttrs (_: {
-          src = pkgs.fetchurl {
-            name = "anthropic-claude-code.vsix";
-            url = "https://marketplace.visualstudio.com/_apis/public/gallery/publishers/anthropic/vsextensions/claude-code/2.1.114/vspackage";
-            hash = "sha256-TfVradC9ZjfLBp8QvZ0AptCS9j2ogzSlsRXxksp+N9I=";
-            curlOptsList = [ "--compressed" ];
-          };
-        }))
+        anthropic.claude-code
         (pkgs.vscode-utils.extensionFromVscodeMarketplace {
           publisher = "djblue";
           name      = "portal";
-          version   = "0.63.1";
-          sha256    = "1sq6dx9an0f4w8cfl6irjldvwgc7df2ly7n4wdbj53x09ykiaf6b";
+          version   = "0.69.2";
+          sha256    = "09q0244phrrfrff6xiphr5pzy44q0k6d5vzg9pvsp20m10kr3qmr";
         })
         (pkgs.vscode-utils.extensionFromVscodeMarketplace {
           publisher = "medo64";
           name      = "render-crlf";
-          version   = "1.9.4";
-          sha256    = "0n84jw2ljv1h9dl8cfmywmm9zz3j5lhzxhb280pip31psdf9ik4q";
+          version   = "1.9.11";
+          sha256    = "051wgzgvj7l4lmynhxrsc3m45n7hw7c9kgnp9ng194sk6wrprikd";
         })
         (pkgs.vscode-utils.extensionFromVscodeMarketplace {
           publisher = "mohsen1";
@@ -55,6 +48,7 @@
         github.vscode-github-actions
         irongeek.vscode-env
         jnoortheen.nix-ide
+        mkhl.direnv
         redhat.vscode-yaml
         shardulm94.trailing-spaces
         tamasfe.even-better-toml
