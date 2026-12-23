@@ -92,7 +92,7 @@
         "workbench.colorTheme" = theme.vscode;
         "explorer.confirmDelete" = true;
         "explorer.confirmDragAndDrop" = true;
-        "github.copilot.nextEditSuggestions.enabled" = true;
+        "github.copilot.nextEditSuggestions.enabled" = false;
         "git.enableSmartCommit" = true;
         "git.autofetch" = true;
         "editor.fontFamily" = "Fira Code";
