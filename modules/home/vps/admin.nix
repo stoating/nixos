@@ -26,18 +26,11 @@
           self.homeModules.zacks-fzf
         ];
 
+        # Nothing is built or developed on a server: closures come from CI,
+        # and each app gets its own JDK through web-apps. Only git for
+        # inspecting things by hand.
         development.programs = {
-          git.enable    = true;
-          gh.enable     = true;
-          direnv.enable = true;
-          delta.enable  = true;
-        };
-
-        development.languages = {
-          clojure.enable   = true;
-          nodejs.enable    = true;
-          jdk.enable       = true;
-          "clj-kondo".enable = true;
+          git.enable = true;
         };
 
         files.programs = {

@@ -1,6 +1,6 @@
 # nixos
 
-Personal NixOS flake configuration for two hosts: a Framework laptop and a Hetzner VPS.
+Personal NixOS flake configuration for two hosts: a Framework laptop and a DigitalOcean droplet.
 
 ## Screenshots
 
@@ -15,14 +15,16 @@ Personal NixOS flake configuration for two hosts: a Framework laptop and a Hetzn
 | Host | Machine | User | Purpose |
 |------|---------|------|---------|
 | `framework` | Framework laptop | `zack` | Daily driver — Wayland (niri) + noctalia shell |
-| `quote-assistant` | Hetzner VPS | `admin` / `app` | Nginx reverse proxy in front of a Clojure web app |
+| `fra1-01` | DigitalOcean droplet (FRA1) | `admin` / `deploy` / `release` | nginx + ACME in front of stoating.com and zacharyrslade.com (`web-apps`) |
 
 ## Rebuild
 
 ```bash
 # From /home/zack/nixos
 sudo nixos-rebuild switch --flake .#framework
-sudo nixos-rebuild switch --flake .#quote-assistant
+
+# Droplets: deploy-rs from this machine (or the deploy workflow)
+nix run --inputs-from . deploy-rs -- .#fra1-01
 ```
 
 > **Important:** any new `.nix` file must be staged (`git add`) before rebuilding. `import-tree` uses git to enumerate files — unstaged files are invisible to Nix.
@@ -34,13 +36,16 @@ All `.nix` files under `modules/` are auto-imported via [`import-tree`](https://
 ```
 modules/
   parts.nix                      # systems + pkgs (allowUnfree = true)
+  deploy.nix                     # flake.deploy option + deploy-rs checks
   hosts/
     framework/                   # nixosConfigurations.framework
-    hetzner/quote-assistant/     # nixosConfigurations.quote-assistant
+    digital-ocean/
+      common/                    # digital-ocean-{hardware,configuration}: shared by droplets
+      fra1-01/                   # nixosConfigurations.fra1-01 + deploy.nodes.fra1-01
   home/
     common/config/               # shared defaults exported as flake.lib.*
     zack/                        # user modules + per-tool overrides
-    vps/                         # VPS admin + app user modules
+    vps/                         # VPS admin user module
   module/<category>/
     <category>.nix               # root: options + imports all tools
     packages/<tool>.nix          # tool sub-module gated on its enable option
@@ -58,6 +63,9 @@ modules/
 | `wrapper-modules` | Wraps niri with custom settings |
 | `claude-desktop` | Claude Desktop Linux build |
 | `vscode` | Follows nixpkgs by default; pin by changing URL |
+| `disko` | Declarative disk layout for DigitalOcean droplets (nixos-anywhere installs) |
+| `sops-nix` | Secrets encrypted in git, decrypted on the host (`.sops.yaml`, `secrets/`) |
+| `deploy-rs` | Remote deploys with magic rollback (`flake.deploy.nodes`) |
 
 ### Binary caches
 

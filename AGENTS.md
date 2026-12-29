@@ -1,11 +1,8 @@
 # AGENTS.md
 
-Guidance for Codex and other coding agents working in this repository.
-
-## Scope
-
-These instructions apply to the entire repository. Follow more specific `AGENTS.md`
-files if they are added in subdirectories.
+Guidance for coding agents (Claude Code, Codex, and others) working in this
+repository. This is the only instruction file: Claude Code reads AGENTS.md
+when no CLAUDE.md exists, so do not add one.
 
 ## NixOS Management Skill
 
@@ -30,97 +27,107 @@ sourced from `michalzubkowicz/nixos-management-skill`) and is gitignored.
 
 ## Rebuild
 
-Run rebuilds from `/home/zack/nixos`:
-
 ```bash
 sudo nixos-rebuild switch --flake .#framework
 ```
 
-Any new `.nix` file must be staged with `git add` before rebuilding. This
-repository uses `import-tree`, which enumerates files through git, so unstaged
-new files are invisible to Nix.
+Run from `/home/zack/nixos`. **Any new `.nix` file must be staged (`git add`) before rebuilding** — `import-tree` uses git to enumerate files; unstaged files are invisible to Nix.
 
-## Project Shape
+## Architecture
 
-This is a NixOS flake with two hosts:
+This is a NixOS flake with two hosts: `framework` (laptop, user `zack`) and `fra1-01` (DigitalOcean droplet: stoating.com, zacharyrslade.com). All `.nix` files under `modules/` are auto-imported via `import-tree`. There is no manual module registration.
 
-- `framework`: laptop for user `zack`
-- `quote-assistant`: Hetzner VPS
+### Key inputs
 
-All `.nix` files under `modules/` are auto-imported through `import-tree`.
-Do not add manual module registration unless changing that architecture
-intentionally.
+| Input | Purpose |
+| ------- | --------- |
+| `nixpkgs` | nixos-unstable channel |
+| `flake-parts` | Structures flake outputs |
+| `import-tree` | Auto-discovers `modules/**/*.nix` |
+| `home-manager` | Integrated (not standalone) via `nixosModules.home-manager`; follows nixpkgs |
+| `wrapper-modules` | Used to wrap niri with custom settings |
+| `claude-desktop` | Claude Desktop Linux build |
+| `vscode` | Follows nixpkgs by default; pin by changing URL |
+| `disko` | Declarative disk layout for DigitalOcean droplets (nixos-anywhere installs) |
+| `sops-nix` | Secrets encrypted in git, decrypted on the host (`.sops.yaml`, `secrets/`) |
+| `deploy-rs` | Remote deploys with magic rollback (`flake.deploy.nodes`) |
 
-Important inputs:
+### Binary caches
 
-- `nixpkgs`: `nixos-unstable`
-- `flake-parts`: structures flake outputs
-- `import-tree`: auto-discovers `modules/**/*.nix`
-- `home-manager`: integrated through `nixosModules.home-manager`
-- `wrapper-modules`: wraps `niri` with custom settings
-- `claude-desktop`: Claude Desktop Linux build
-- `vscode`: follows `nixpkgs` by default
+| Cache | Where configured |
+| ------- | ----------------- |
+| `cache.nixos.org` | `configuration.nix` nix.settings |
+| `devenv.cachix.org` | `configuration.nix` nix.settings |
+| `rex-rune.cachix.org` | `configuration.nix` nix.settings |
 
-Binary caches:
+### Directory layout
 
-- `cache.nixos.org`: configured in host `configuration.nix`
-- `devenv.cachix.org`: configured in host `configuration.nix`
-
-## Layout
-
-```text
+``` bash
 modules/
-  parts.nix
+  parts.nix                            # systems + pkgs (allowUnfree = true)
+  deploy.nix                           # flake.deploy.nodes option + deploy-rs checks
   hosts/
     framework/
-    hetzner/quote-assistant/
+      default.nix                      # nixosConfigurations.framework
+      configuration.nix                # system config (boot, networking, nix.settings)
+      hardware.nix                     # nixos-generate-config output
+    digital-ocean/
+      common/hardware.nix              # digital-ocean-hardware: DO module + disko layout
+      common/configuration.nix         # digital-ocean-configuration: ssh, users, nix, nginx, acme, sops
+      fra1-01/default.nix              # nixosConfigurations.fra1-01 + deploy.nodes.fra1-01
+      fra1-01/configuration.nix        # hostName + web-apps.instances
   home/
     common/config/
+      monitors.nix                     # flake.lib.monitors = {hp, fw} connector names
+      theme.nix                        # flake.lib.theme = {colors, cursor, opacity, ...} (active: Ayu)
     zack/
+      home.nix                         # wires all nixosModules + homeModules for user zack
+      config/<tool>.nix                # user overrides (flake.homeModules.zacks-<tool>)
+      peripherals/<item>.nix           # hardware overrides (flake.nixosModules.zacks-<item>)
     vps/
+      admin.nix                        # nixosModule for VPS admin user
   module/<category>/
-    <category>.nix
-    packages/<tool>.nix
+    <category>.nix                     # root module: options interface + imports all tools
+    packages/<tool>.nix                # tool sub-module: package + default config
   peripherals/
+    peripherals.nix                    # aggregates keyboard, monitors, nas, printer, iphone, wally-cli
+    keyboard/keyboard.nix              # config.keyboard.xkb.{layout,variant} options
+    monitors/monitors.nix              # config.monitors[] schema
+    nas/nas.nix                        # SMB mount options
+    printer/printer.nix                # CUPS options
 ```
 
-Shared defaults live in `modules/home/common/config/` and are exported under
-`flake.lib.*`. User-specific configuration lives under `modules/home/zack/`.
+### Module categories
 
-## Module Categories
+All homeModules unless noted. Options live under `config.<category>.programs.<tool>.enable` (or `config.<category>.languages.<tool>.enable` for development languages, `config.development."language-tools".<tool>.enable` for language-adjacent tools like uv and clj-kondo).
 
-Most categories are home-manager modules. Options generally live under
-`config.<category>.programs.<tool>.enable`, or
-`config.<category>.languages.<tool>.enable` for development languages.
+| Category | Programs / options |
+| ---------- | -------------------- |
+| `ai` | claude-code, claude-desktop, codex, whisper-cpp |
+| `backup` | restic |
+| `browser` | chrome, chromium, firefox |
+| `containers` | podman-desktop (docker/podman engines are system-level `virtualisation.*`) |
+| `data` | jq, yq |
+| `development` | **programs:** git, gh, lazygit, direnv, devenv, delta, nvd, nh — **languages:** python, clojure, nodejs, jdk — **language-tools:** uv, clj-kondo |
+| `editor` | vscode, vim, neovim, emacs |
+| `files` | fd, ripgrep, yazi, mc, eza, dust |
+| `media` | asciinema, auto-editor, ffmpeg, discord, kdenlive, mpv, obs-studio, pear-desktop, rapid-photo-downloader, grim, slurp, wl-clipboard |
+| `monitoring` | btop, bandwhich, gping, fastfetch |
+| `passwords` | keepassxc |
+| `productivity` | libreoffice, onlyoffice, wpsoffice |
+| `shell-cli` | zsh, fish, nushell |
+| `shell-tools` | atuin, fzf, zoxide, navi, tldr, starship |
+| `database` | nix-index (+ comma with prebuilt index, via nix-index-database) |
+| `terminal` | tmux, ghostty, rex (server + CLI, user service), rex-rune (GUI client; `Mod+Return`) |
+| `theming` | bat, cursor, gtk (self-contained; see below) |
+| `compositor` | **nixosModule** — `config.compositor.type` enum (currently: "niri") |
+| `shell-desktop` | **nixosModule** — `config.shell-desktop.type` string (currently: "noctalia") |
+| `networking` | **nixosModule** — tailscale, ausweisapp (opens UDP 24727 for phone-as-card-reader) |
+| `secrets` | **nixosModule** — sops (sops-nix; recipients in `.sops.yaml`) |
+| `web-apps` | **nixosModule**, self-contained — `web-apps.instances.<name>` (jar or static app: user, systemd, nginx vhost + ACME, release dirs) |
+| `startup` | **nixosModule** — elegant-grub2, plymouth, nwg-hello (greetd); host values in `hosts/framework/startup/` |
 
-Current categories:
-
-- `ai`: claude-code, claude-desktop, codex, whisper-cpp
-- `backup`: restic
-- `browser`: chrome, chromium, firefox
-- `containers`: podman-desktop (docker/podman engines are system-level
-  `virtualisation.*`)
-- `data`: jq, yq
-- `development`: git, gh, lazygit, direnv, devenv, delta, nvd, nh, python, clojure,
-  nodejs, jdk — language-tools: uv, clj-kondo
-- `editor`: vscode, vim, neovim, emacs
-- `files`: fd, ripgrep, yazi, mc, eza, dust
-- `media`: asciinema, auto-editor, ffmpeg, discord, kdenlive, mpv,
-  obs-studio, pear-desktop, rapid-photo-downloader, grim, slurp, wl-clipboard
-- `monitoring`: btop, bandwhich, gping, fastfetch
-- `passwords`: keepassxc
-- `productivity`: libreoffice, onlyoffice, wpsoffice
-- `shell-cli`: zsh, fish, nushell
-- `shell-tools`: atuin, fzf, zoxide, navi, tldr, starship
-- `database`: nix-index (+ comma with prebuilt index, via nix-index-database)
-- `terminal`: tmux, ghostty, rex, rex-rune
-- `theming`: bat, cursor, gtk
-- `compositor`: NixOS module, selected with `config.compositor.type`
-- `shell-desktop`: NixOS module, selected with `config.shell-desktop.type`
-- `networking`: NixOS module — tailscale
-- `startup`: NixOS module — elegant-grub2, plymouth, nwg-hello (greetd)
-
-## Flake Module Wrapper Pattern
+### Module wrapper pattern
 
 Every `.nix` file wraps its module via flake-parts:
 
@@ -132,34 +139,24 @@ Every `.nix` file wraps its module via flake-parts:
 }
 ```
 
-Use `flake.homeModules.<name>` for home-manager modules. Only include outer
-arguments such as `self` or `inputs` when the file actually uses them.
+For home-manager modules use `flake.homeModules.<name>`. Only include `self`/`inputs` in the outer args if actually used.
 
-If a file declares `options` at the top level, put all `flake.*` assignments
-inside an explicit `config = { ... };` block:
+**When a file declares `options` at the top level**, all `flake.*` assignments must move into an explicit `config = {}` block (bare assignments and `options` cannot coexist at the top level):
 
 ```nix
 { self, lib, ... }: {
-  config.flake.homeModules.foo = { ... }: { };
-
-  options.flake.foo.bar = lib.mkOption {
-    type = lib.types.str;
-  };
+  config.flake.homeModules.foo = { ... }: { };  # moved into config
+  options.flake.foo.bar = lib.mkOption { type = lib.types.str; };
 }
 ```
 
-Bare `flake.*` assignments and top-level `options` cannot coexist.
+### Root module pattern
 
-## Root Module Pattern
+Each category's root module (`<category>.nix`) imports all tool sub-modules and declares `options.<category>.programs.<tool>.enable` options. It has **no `config` block** — each sub-module gates itself.
 
-Each category root module, such as `modules/module/editor/editor.nix`, imports
-all tool sub-modules and declares enable options. It should not have a `config`
-block. Each tool sub-module gates itself.
+### Tool sub-module pattern
 
-## Tool Sub-Module Pattern
-
-Each sub-module reads its enable option and gates configuration with
-`lib.mkIf`. Use block form consistently:
+Each sub-module reads the enable option and gates itself with `lib.mkIf`. Always use the block form:
 
 ```nix
 { ... }: {
@@ -171,7 +168,7 @@ Each sub-module reads its enable option and gates configuration with
 }
 ```
 
-Prefer home-manager's native `programs.<tool>` module when available:
+Tools with a home-manager `programs.<tool>` module use that instead of `home.packages`:
 
 ```nix
 programs.<tool> = lib.mkIf config.<category>.programs.<tool>.enable {
@@ -179,36 +176,28 @@ programs.<tool> = lib.mkIf config.<category>.programs.<tool>.enable {
 };
 ```
 
-The theming modules use a self-contained variant: the sub-module declares its
-own option and uses `config = lib.mkIf ...`, instead of listing the option in a
-category root module.
+**Self-contained variant** (used by theming sub-modules): the sub-module declares its own option and a `config = lib.mkIf` block, skipping the root module's option list entirely.
 
-## System-Level Selectors
+### System-level modules with type selectors
 
-`compositor` and `shell-desktop` are NixOS modules with selector options. They
-are imported in `modules/home/zack/home.nix` outside the
-`home-manager.users.zack` block:
+`compositor` and `shell-desktop` are nixosModules with an enum/string `type` option. They are imported in `home/zack/home.nix` **outside** the `home-manager.users.zack` block, and their `type` is set there:
 
 ```nix
 compositor.type = "niri";
 shell-desktop.type = "noctalia";
 ```
 
-The `niri` sub-module uses `wrapper-modules` to compose settings without
-patching:
+### Niri wrapper pattern
+
+The niri sub-module uses `wrapper-modules` to compose settings without patching:
 
 ```nix
-package = inputs.wrapper-modules.wrappers.niri.wrap {
-  inherit pkgs;
-  settings = { };
-};
+package = inputs.wrapper-modules.wrappers.niri.wrap { inherit pkgs; settings = { ... }; };
 ```
 
-## Common Defaults
+### Common defaults pattern
 
-Shared settings are exported as `flake.lib.*` from files under
-`modules/home/common/config/`. User configs overlay them with
-`lib.recursiveUpdate`:
+Shared settings live in `home/common/config/<tool>.nix` and are exported as `flake.lib.*`. User configs overlay them with `lib.recursiveUpdate`:
 
 ```nix
 programs.<tool>.settings = lib.recursiveUpdate self.lib.<tool>.commonSettings {
@@ -216,66 +205,66 @@ programs.<tool>.settings = lib.recursiveUpdate self.lib.<tool>.commonSettings {
 };
 ```
 
-Current exports:
+Current lib exports: `self.lib.monitors`, `self.lib.theme`.
 
-- `self.lib.monitors`
-- `self.lib.theme`
+### Naming conventions
 
-## Naming
+- NixOS modules: `flake.nixosModules.<kebab-case>`, referenced as `self.nixosModules.<name>`
+- Home-manager modules: `flake.homeModules.<kebab-case>`, referenced as `self.homeModules.<name>`
+- User override modules: named `zacks-<tool>` (e.g. `zacks-vscode`)
+- Common defaults exported as: `flake.lib.<tool>.commonSettings`
 
-- NixOS modules: `flake.nixosModules.<kebab-case>`, referenced as
-  `self.nixosModules.<name>`
-- Home-manager modules: `flake.homeModules.<kebab-case>`, referenced as
-  `self.homeModules.<name>`
-- User override modules: `zacks-<tool>`
-- Common defaults: `flake.lib.<tool>.commonSettings`
+## Droplets (DigitalOcean)
 
-## Adding A Program
+- Shared by every droplet: `hosts/digital-ocean/common/hardware.nix`
+  (DO module + disko layout) and `common/configuration.nix` (ssh, users, nix,
+  nginx, ACME, sops). A host directory only adds `hostName`,
+  `web-apps.instances` and its `deploy.nodes` entry.
+- Deploy from the laptop: `nix run --inputs-from . deploy-rs -- .#fra1-01`
+  (magic rollback). First install: nixos-anywhere with `--flake .#<host>`.
+- SSH: only the passphrase-protected `~/.ssh/id_ed25519_protected` is
+  authorized (`admin`, `deploy`); CI keys get their own entries.
+- Secrets: sops-nix. Recipients in `.sops.yaml`; never commit plaintext
+  secrets, private keys, or droplet IPs (the repo is public).
+- Garbage collection: `programs.nh.clean --keep 5` (framework still uses
+  `nix.gc` + a `--delete-generations` preStart; see the TODO there).
 
-1. Create `modules/module/<category>/packages/<tool>.nix`.
-2. Gate config with `lib.mkIf config.<category>.programs.<tool>.enable`.
-3. Add `self.homeModules.<tool>` to imports in the category root module.
-4. Add `<tool>.enable = lib.mkEnableOption "..."` to the root module options.
-5. Enable it in `modules/home/zack/home.nix`.
-6. If user config is needed, create `modules/home/zack/config/<tool>.nix` and
-   import it in `home.nix`.
-7. If shared defaults are needed, add `modules/home/common/config/<tool>.nix`.
-8. Stage every new `.nix` file with `git add`.
-9. Rebuild.
+## Adding a new program — checklist
 
-## Running Tools
+1. Create `modules/module/<category>/packages/<tool>.nix` — gate its config with `lib.mkIf config.<category>.programs.<tool>.enable`
+2. Add `self.homeModules.<tool>` to imports in the category root module
+3. Add `<tool>.enable = lib.mkEnableOption "..."` to the root module's options
+4. Enable in `modules/home/zack/home.nix`: `<category>.programs.<tool>.enable = true`
+5. If user config needed: create `modules/home/zack/config/<tool>.nix` and import it in `home.nix`
+6. If shared defaults needed: add `modules/home/common/config/<tool>.nix`
+7. `git add` every new file
+8. Rebuild
 
-If a CLI tool is unavailable, try prefixing it with `,` before deciding it must
-be installed:
+## Running unavailable tools
+
+If a CLI tool is not found during a task, try prefixing the command with `,` (comma) before giving up or asking the user to install it. Comma runs any nixpkg on the fly without permanently installing it:
 
 ```bash
-, <tool> [args...]
+, <tool> [args...]   # e.g. ", alejandra ." or ", nix-tree"
 ```
 
-Examples:
+This avoids the need for `nix shell -p <pkg> --command <tool>` boilerplate.
 
-```bash
-, alejandra .
-, nix-tree
-```
+## Host facts
 
-This uses `comma` to run nixpkgs tools on demand without permanently installing
-them.
-
-## Host Facts
-
-- Host: `framework`
-- User: `zack`
-- Shell: `zsh`
-- Compositor: `niri` on Wayland
-- Desktop shell: `noctalia`
-- Display manager: greetd + nwg-hello
-- Audio: PipeWire with ALSA and Pulse
-- Keyboard layout: `de`
-- Monitors: `DP-1` HP external and `eDP-2` built-in at scale `1.5`
-- NAS: `192.168.178.145`, SMB share `homes`, plus Synology Drive
-- Printer: Brother MFC-J4340DW at `192.168.178.50`
-- Timezone: `Europe/Berlin`
-- State version: `25.11`; do not change unless intentionally migrating
-- Theme: Ayu Mirage across GTK, bat, delta, VSCode, ghostty, noctalia
-  (switch via `name` in `modules/home/common/config/theme.nix`)
+| Key | Value |
+| ----- | ------- |
+| Host | `framework` |
+| User | `zack` |
+| Shell | `zsh` |
+| Compositor | `niri` (Wayland) |
+| Desktop shell | `noctalia` |
+| Display manager | greetd + nwg-hello |
+| Audio | PipeWire (ALSA + Pulse) |
+| Keyboard layout | `de` |
+| Monitors | `DP-1` (HP external) + `eDP-2` (built-in, scale 1.5) |
+| NAS | 192.168.178.145 — SMB share "homes" + Synology Drive |
+| Printer | Brother MFC-J4340DW at 192.168.178.50 |
+| Timezone | `Europe/Berlin` |
+| State version | `25.11` — do not change unless intentionally migrating |
+| Theme | Ayu Mirage (switch via `name` in `home/common/config/theme.nix`; Nord also defined) |

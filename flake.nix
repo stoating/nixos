@@ -28,6 +28,20 @@
     # rex-rune.cachix.org hits; following ours would force a Rust source build.
     rex-rune.url = "github:shuv1337/rex-rune";
 
+    # Servers: declarative disks (nixos-anywhere installs), secrets, remote deploys
+    disko = {
+      url = "github:nix-community/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    sops-nix = {
+      url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    deploy-rs = {
+      url = "github:serokell/deploy-rs";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     claude-desktop.url = "github:k3d3/claude-desktop-linux-flake";
     nixos-management-skill.url = "github:michalzubkowicz/nixos-management-skill";
     nixos-management-skill.flake = false;
