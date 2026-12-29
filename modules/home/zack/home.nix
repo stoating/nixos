@@ -85,6 +85,7 @@
         development.programs = {
           git.enable     = true;
           gh.enable      = true;
+          doctl.enable   = true;
           lazygit.enable = true;
           direnv.enable  = true;
           devenv.enable  = true;

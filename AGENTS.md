@@ -226,8 +226,8 @@ Current lib exports: `self.lib.monitors`, `self.lib.theme`.
   authorized (`admin`, `deploy`); CI keys get their own entries.
 - Secrets: sops-nix. Recipients in `.sops.yaml`; never commit plaintext
   secrets, private keys, or droplet IPs (the repo is public).
-- Garbage collection: `programs.nh.clean --keep 5` (framework still uses
-  `nix.gc` + a `--delete-generations` preStart; see the TODO there).
+- Garbage collection: `programs.nh.clean --keep 5` (framework:
+  `--keep 20 --keep-since 7d --keep-one`). Do not also enable `nix.gc`.
 
 ## Adding a new program — checklist
 

@@ -146,29 +146,15 @@
     programs.zsh.enable = true;
 
     # keep by count, not age: rebuilds are irregular, so an age window can
-    # leave only 1–2 generations. nix-collect-garbage has no "keep N", so
-    # trim the system profile first, then collect unreferenced paths.
-    #
-    # TODO: switch to nh clean, as the droplets already do
-    # (hosts/digital-ocean/common/configuration.nix). nh also trims user
-    # profiles and removes stale gcroots (`result` links, old direnv/devenv
-    # shells), which this setup never collects. Recommended replacement:
-    #
-    #   programs.nh.clean = {
-    #     enable    = true;
-    #     dates     = "weekly";
-    #     extraArgs = "--keep 20 --keep-since 7d --keep-one";  # --keep-one: keep current dev shells
-    #   };
-    #
-    # and remove nix.gc + the nix-gc preStart below (NixOS refuses both).
-    # Check first: nh clean all --dry --keep 20 --keep-since 7d --keep-one
-    nix.gc = {
-      automatic = true;
+    # leave only 1–2 generations. nh clean trims every profile to the last
+    # 20 generations and removes stale gcroots (`result` links, old
+    # direnv/devenv shells); --keep-one keeps each project's current dev
+    # shell, --keep-since 7d anything from the last week.
+    programs.nh.clean = {
+      enable    = true;
       dates     = "weekly";
+      extraArgs = "--keep 20 --keep-since 7d --keep-one";
     };
-    systemd.services.nix-gc.preStart = ''
-      ${config.nix.package}/bin/nix-env --profile /nix/var/nix/profiles/system --delete-generations +20
-    '';
 
     nixpkgs.config.allowUnfree = true;
 
