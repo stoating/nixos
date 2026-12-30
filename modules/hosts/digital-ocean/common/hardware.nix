@@ -28,7 +28,11 @@
             type = "EF02"; # BIOS boot partition for GRUB
           };
           root = {
-            size = "100%";
+            # By path, not by-partlabel: in the nixos-anywhere installer the
+            # by-partlabel link appears only after disko's udev settle, so
+            # mkfs fails. A droplet has exactly one disk, so vda2 is stable.
+            device = "/dev/vda2";
+            size   = "100%";
             content = {
               type       = "filesystem";
               format     = "ext4";
