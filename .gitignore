@@ -9,5 +9,10 @@ result-*
 .direnv/
 .devenv/
 
+# Editor state (Calva / clojure-lsp / Portal open this repo too)
+.portal/
+.lsp/
+.clj-kondo/
+
 # Nix-managed skill files (pinned via flake.lock, placed by home-manager)
 .claude/skills/
