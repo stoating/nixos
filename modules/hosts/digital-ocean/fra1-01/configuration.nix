@@ -16,7 +16,7 @@
         kind   = "jar";
         domain = "staging.stoating.com";
         port   = 3010;
-        heapMb = 512;
+        heapMb = 384; # 1 GB droplet: JVM ~650 MB RSS total, rest for nginx + system
       };
       zacharyrslade = {
         kind   = "static";
