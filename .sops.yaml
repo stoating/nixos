@@ -1,11 +1,13 @@
 # sops recipients. Private keys never live in this repo:
 #   zack:    ~/.config/sops/age/keys.txt (backed up in KeePassXC)
-#   fra1-01: derived from the droplet's SSH host key (ssh-to-age), added after install
+#   fra1-01: derived from the droplet's SSH host key (ssh-to-age)
 keys:
-  - &zack age15cm8gl0y8q8ghv2g9dvchkjdrvyd8ucq75r8qe50g633uslmk4dqutpnw8
+  - &zack    age15cm8gl0y8q8ghv2g9dvchkjdrvyd8ucq75r8qe50g633uslmk4dqutpnw8
+  - &fra1-01 age1jm577g8fgqvdu6wujhdssrmfm7nr8nnqhtvgwj2p93fwujj92yvq37pkdf
 
 creation_rules:
   - path_regex: ^secrets/fra1-01\.yaml$
     key_groups:
       - age:
           - *zack
+          - *fra1-01
