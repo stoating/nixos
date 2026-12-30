@@ -16,9 +16,16 @@
 
       secrets.programs.sops.enable = true;
 
-      networking.firewall = {
-        enable          = true;
-        allowedTCPPorts = [ 22 80 443 ];
+      # DO has no DHCP on the public interface; each host sets its static
+      # address in its own configuration.nix.
+      networking = {
+        useDHCP     = false;
+        # DO's resolvers first, Quad9 as fallback if they are unavailable.
+        nameservers = [ "67.207.67.2" "67.207.67.3" "9.9.9.9" ];
+        firewall = {
+          enable          = true;
+          allowedTCPPorts = [ 22 80 443 ];
+        };
       };
 
       services.openssh = {

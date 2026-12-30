@@ -43,13 +43,8 @@
       };
     };
 
-    # DO has no DHCP on the public interface; each host sets its static
-    # address (see the host's configuration.nix). eth0 = public, eth1 = VPC.
-    networking = {
-      useDHCP                      = false;
-      usePredictableInterfaceNames = false;
-      nameservers                  = [ "67.207.67.2" "67.207.67.3" ]; # DO resolvers
-    };
+    # Classic interface names, as DO expects: eth0 = public, eth1 = VPC.
+    networking.usePredictableInterfaceNames = false;
 
     # The DO module and disko's BIOS-boot partition both add /dev/vda.
     boot.loader.grub.devices = lib.mkForce [ "/dev/vda" ];
