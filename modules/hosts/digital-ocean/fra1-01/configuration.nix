@@ -9,7 +9,13 @@
       self.nixosModules.digital-ocean-configuration
     ];
 
-    networking.hostName = "fra1-01";
+    # Static, from the DO API (`doctl compute droplet get fra1-01 -o json`).
+    # The address is public anyway: fra1-01.stoating.com resolves to it.
+    networking = {
+      hostName = "fra1-01";
+      interfaces.eth0.ipv4.addresses = [{ address = "164.92.237.226"; prefixLength = 20; }];
+      defaultGateway = { address = "164.92.224.1"; interface = "eth0"; };
+    };
 
     web-apps.instances = {
       stoating = {
