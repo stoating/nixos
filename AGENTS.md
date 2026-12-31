@@ -74,8 +74,9 @@ modules/
     digital-ocean/
       common/hardware.nix              # digital-ocean-hardware: DO module + disko layout
       common/configuration.nix         # digital-ocean-configuration: ssh, users, nix, nginx, acme, sops
-      fra1-01/default.nix              # nixosConfigurations.fra1-01 + deploy.nodes.fra1-01
-      fra1-01/configuration.nix        # hostName + web-apps.instances
+      hosts.json                       # every droplet's data: domain, static address, prefix, gateway
+      hosts.nix                        # from hosts.json: nixosConfigurations.<host> + deploy.nodes.<host>
+      fra1-01/configuration.nix        # nixosModules.fra1-01-configuration: web-apps.instances
   home/
     common/config/
       monitors.nix                     # flake.lib.monitors = {hp, fw} connector names
@@ -218,8 +219,10 @@ Current lib exports: `self.lib.monitors`, `self.lib.theme`.
 
 - Shared by every droplet: `hosts/digital-ocean/common/hardware.nix`
   (DO module + disko layout) and `common/configuration.nix` (ssh, users, nix,
-  nginx, ACME, sops). A host directory only adds `hostName`,
-  `web-apps.instances` and its `deploy.nodes` entry.
+  nginx, ACME, sops). A droplet is an entry in `hosts.json` (data only, no
+  Nix: its address is static, DO has no DHCP); `hosts.nix` makes its
+  nixosConfiguration and `deploy.nodes` entry. Its folder only adds
+  `nixosModules.<host>-configuration` (`web-apps.instances`), if it runs sites.
 - Deploy from the laptop: `nix run --inputs-from . deploy-rs -- .#fra1-01`
   (magic rollback). First install: nixos-anywhere with `--flake .#<host>`.
 - SSH: only the passphrase-protected `~/.ssh/id_ed25519_protected` is

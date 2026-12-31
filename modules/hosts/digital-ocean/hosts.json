@@ -1,0 +1,8 @@
+{
+  "fra1-01": {
+    "domain": "stoating.com",
+    "address": "164.92.237.226",
+    "prefixLength": 20,
+    "gateway": "164.92.224.1"
+  }
+}
