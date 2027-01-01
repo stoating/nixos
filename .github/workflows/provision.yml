@@ -36,7 +36,7 @@ jobs:
       pull-requests: write
       id-token: write
     # Pinned to a flow-bucket commit: no later push to flow-bucket reaches the secrets. Move it on purpose.
-    uses: stoating/flow-bucket/.github/workflows/nixos-provision.yml@251e15f24b92329fd7af8c7395c361ae78b68d55 # 2027-01-01
+    uses: stoating/flow-bucket/.github/workflows/nixos-provision.yml@9178eb9d08df884be175b18025cb74729838529e # 2027-01-01
     with:
       config: .github/flow/nixos-provision/ci.edn
       host: ${{ inputs.host }}
