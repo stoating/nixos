@@ -2,7 +2,9 @@
 ;; from the run's input. From your machine, the same config with your own key:
 ;;   bb --config ../code/dev/flow-bucket/bb.edn flow-run nixos-deploy .github/flow/nixos-deploy/ci.edn fra1-01 \
 ;;      --overrides '{:identity "~/.ssh/id_ed25519_protected" :key-source nil}'
-{:key-source "env:DEPLOY_SSH_KEY"      ; the CI key, from the production environment's PROVISION_SSH_KEY
+{:domain "stoating.com"                ; nodes are reached as <node>.stoating.com (hosts.json's "domain")
+ :deploy-user "deploy"                 ; deploy.nodes' sshUser (modules/hosts/digital-ocean/hosts.nix)
+ :key-source "env:DEPLOY_SSH_KEY"      ; the CI key, from the production environment's PROVISION_SSH_KEY
  ;; Each node's SSH host key: public, pinned. A new host's is printed by provision's last stage.
  :host-keys {"fra1-01" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPVbAM8bLgrBm5w8brOfhyD0YzsKwfaFg3grmBODXSFK"}
  ;; What must answer 2xx after a deploy. staging.stoating.com joins once its jar runs (it answers 502 until then).

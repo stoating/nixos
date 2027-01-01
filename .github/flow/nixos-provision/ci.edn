@@ -1,7 +1,21 @@
 ;; The nixos-provision flow's config for .github/workflows/provision.yml (flow-bucket's nixos-provision.yml).
-;; The host comes from the run's input; every other value is flow-bucket's default
-;; (config/nixos-provision.edn: fra1, else ams3; created at s-1vcpu-1gb, grown to s-1vcpu-2gb to install).
-{:ssh-key "ci-provision"               ; the DigitalOcean SSH key holding the CI key's public half
+;; The host comes from the run's input. Everything about this repository and our DigitalOcean setup is here;
+;; flow-bucket's defaults (config/nixos-provision.edn) only cover what isn't (timeouts, the pull request's shape).
+{;; DigitalOcean
+ :domain "stoating.com"                ; <host>.stoating.com gets the A record
+ :dns-ttl 300
+ :region "fra1"                        ; where droplets go,
+ :fallback-regions ["ams3"]            ; else here, when fra1 doesn't offer the sizes
+ :size "s-1vcpu-1gb"                   ; created at, and ends at (the plan fixes the disk: 25 GB)
+ :install-size "s-1vcpu-2gb"           ; grown to for the install (the installer needs 2 GB of RAM)
+ :image "ubuntu-24-04-x64"             ; what nixos-anywhere starts from
+ :tags ["nixos"]
+ :ssh-key "ci-provision"               ; the DigitalOcean SSH key holding the CI key's public half
  :key-source "env:PROVISION_SSH_KEY"   ; the CI key itself, from the production environment's secret
+ ;; this repository
+ :hosts-file "modules/hosts/digital-ocean/hosts.json" ; read by hosts.nix
+ :host-fields {:domain "domain" :address "address" :prefix-length "prefixLength" :gateway "gateway"} ; hosts.nix's names
+ :secrets-file "secrets/{host}.yaml"   ; a host's secrets, when it has any (.sops.yaml's creation rules)
+ :sops-config ".sops.yaml"
  :admin-user "deploy"                  ; the installed system lets the CI key in as deploy (common/configuration.nix)
  :logging :standard}                   ; the logs of a public repository are public: no traces

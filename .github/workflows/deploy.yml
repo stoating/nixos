@@ -41,7 +41,7 @@ jobs:
       contents: read
       id-token: write
     # Pinned to a flow-bucket commit: no later push to flow-bucket reaches the key. Move it on purpose.
-    uses: stoating/flow-bucket/.github/workflows/nixos-deploy.yml@a67146eb3418031564bd3ba20a17fdfc8d0574b1 # 2027-01-01
+    uses: stoating/flow-bucket/.github/workflows/nixos-deploy.yml@82caf3cfcabaf48e9bdd9630d196fca9d3debcea # 2027-01-02
     with:
       config: .github/flow/nixos-deploy/ci.edn
       node: ${{ inputs.node }}
