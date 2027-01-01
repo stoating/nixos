@@ -1,4 +1,10 @@
 {
+  "ams3-98": {
+    "domain": "stoating.com",
+    "address": "146.190.24.64",
+    "prefixLength": 20,
+    "gateway": "146.190.16.1"
+  },
   "fra1-01": {
     "domain": "stoating.com",
     "address": "164.92.237.226",
