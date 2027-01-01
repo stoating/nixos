@@ -7,6 +7,6 @@
  :key-source "env:DEPLOY_SSH_KEY"      ; the CI key, from the production environment's PROVISION_SSH_KEY
  ;; Each node's SSH host key: public, pinned. A new host's is printed by provision's last stage.
  :host-keys {"fra1-01" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPVbAM8bLgrBm5w8brOfhyD0YzsKwfaFg3grmBODXSFK"}
- ;; What must answer 2xx after a deploy. staging.stoating.com joins once its jar runs (it answers 502 until then).
- :sites {"fra1-01" ["https://staging.zacharyrslade.com/"]}
+ ;; What must answer 2xx after a deploy.
+ :sites {"fra1-01" ["https://staging.zacharyrslade.com/" "https://staging.stoating.com/healthz"]}
  :logging :standard}                   ; the logs of a public repository are public: no traces
