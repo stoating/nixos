@@ -8,6 +8,10 @@
 # 2. deploy: deploys it, then checks the host runs it, healthy, with its sites answering. If the new system breaks
 #    SSH or networking, the host rolls back to the old one by itself.
 #
+# rollback: previous switches the host back to the system it ran before the last deploy, with the same two jobs
+# (check shows what it would change; deploy switches). It builds nothing. It doesn't change git: revert the bad
+# commit too, or the next deploy brings it back.
+#
 # See stoating-around's docs/digitalocean.md (§10) for what it needs.
 
 name: Deploy a host
@@ -19,6 +23,14 @@ on:
         description: The host, e.g. fra1-01
         required: true
         type: string
+      rollback:
+        description: no (deploy main), or previous (switch the host back to the system it ran before the last deploy)
+        required: true
+        type: choice
+        default: "no"
+        options:
+          - "no"
+          - previous
 
 permissions:
   contents: read
@@ -29,9 +41,10 @@ jobs:
       contents: read
       id-token: write
     # Pinned to a flow-bucket commit: no later push to flow-bucket reaches the key. Move it on purpose.
-    uses: stoating/flow-bucket/.github/workflows/nixos-deploy.yml@c58af4c60b25ee09a8c6c08808f3ca505ab473e9 # 2027-01-01
+    uses: stoating/flow-bucket/.github/workflows/nixos-deploy.yml@171309c354d421c13dde00c9af840dbd19f9452c # 2027-01-01
     with:
       config: .github/flow/nixos-deploy/ci.edn
       node: ${{ inputs.node }}
+      rollback: ${{ inputs.rollback }}
     secrets:
       ssh-key: ${{ secrets.PROVISION_SSH_KEY }}
