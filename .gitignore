@@ -16,3 +16,6 @@ result-*
 
 # Nix-managed skill files (pinned via flake.lock, placed by home-manager)
 .claude/skills/
+
+# flow-bucket runs (bb flow-run): the context file
+target/
