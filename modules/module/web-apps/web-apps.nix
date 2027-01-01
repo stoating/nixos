@@ -189,10 +189,13 @@
 
         security.sudo.extraRules = lib.mkIf (jars != { }) [{
           users    = [ "release" ];
-          commands = lib.mapAttrsToList (name: _: {
-            command = "${pkgs.systemd}/bin/systemctl restart app-${name}.service";
-            options = [ "NOPASSWD" ];
-          }) jars;
+          # sudo matches the path as typed: the store path, and the stable one a login's PATH finds (which changes
+          # with no systemd update), so `sudo systemctl restart app-<name>.service` works from CI.
+          commands = lib.concatLists (lib.mapAttrsToList (name: _:
+            map (systemctl: {
+              command = "${systemctl} restart app-${name}.service";
+              options = [ "NOPASSWD" ];
+            }) [ "${pkgs.systemd}/bin/systemctl" "/run/current-system/sw/bin/systemctl" ]) jars);
         }];
 
         services.nginx.virtualHosts = lib.mapAttrs' (name: app:

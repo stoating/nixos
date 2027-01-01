@@ -10,6 +10,9 @@
       # CI's key, no passphrase (GitHub's production environment: PROVISION_SSH_KEY; DigitalOcean: ci-provision):
       # the provision workflow logs in as deploy with it to check a new host. deploy has sudo: treat it as root.
       ci = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL1vomCFT8jjA1QOOgBNngtF5X06fGnrqZ31GdbcNxmD ci-provision";
+      # The app repositories' release key, no passphrase (~/.ssh/id_ed25519_release; stoating-around's production
+      # environment: RELEASE_SSH_KEY): logs in as release, which may only write the releases and restart app services.
+      release = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDy6cT/qeHeS8gUu2vn8SRohjB8x9nAZxmfv8Aw92CZF ci-release";
     in {
       imports = [
         self.nixosModules.secrets
@@ -18,6 +21,8 @@
       ];
 
       secrets.programs.sops.enable = true;
+
+      web-apps.releaseKeys = [ release ];
 
       # DO has no DHCP on the public interface; each host sets its static
       # address in its own configuration.nix.
