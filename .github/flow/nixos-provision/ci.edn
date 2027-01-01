@@ -1,0 +1,7 @@
+;; The nixos-provision flow's config for .github/workflows/provision.yml (flow-bucket's nixos-provision.yml).
+;; The host comes from the run's input; every other value is flow-bucket's default
+;; (config/nixos-provision.edn: fra1, else ams3; created at s-1vcpu-1gb, grown to s-1vcpu-2gb to install).
+{:ssh-key "ci-provision"               ; the DigitalOcean SSH key holding the CI key's public half
+ :key-source "env:PROVISION_SSH_KEY"   ; the CI key itself, from the production environment's secret
+ :admin-user "deploy"                  ; the installed system lets the CI key in as deploy (common/configuration.nix)
+ :logging :standard}                   ; the logs of a public repository are public: no traces

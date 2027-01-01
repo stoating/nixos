@@ -7,6 +7,9 @@
     let
       # passphrase-protected key (~/.ssh/id_ed25519_protected);
       zack = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKlLfWRAlcZVZ6yUUTog3nC19/AoELCWBI0WjQeQynJC";
+      # CI's key, no passphrase (GitHub's production environment: PROVISION_SSH_KEY; DigitalOcean: ci-provision):
+      # the provision workflow logs in as deploy with it to check a new host. deploy has sudo: treat it as root.
+      ci = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL1vomCFT8jjA1QOOgBNngtF5X06fGnrqZ31GdbcNxmD ci-provision";
     in {
       imports = [
         self.nixosModules.secrets
@@ -48,7 +51,7 @@
         deploy = {
           isNormalUser = true;
           extraGroups  = [ "wheel" ];
-          openssh.authorizedKeys.keys = [ zack ];
+          openssh.authorizedKeys.keys = [ zack ci ];
         };
       };
       security.sudo.wheelNeedsPassword = false;
