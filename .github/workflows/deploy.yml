@@ -1,0 +1,37 @@
+# Deploy a host's NixOS configuration (flow-bucket's nixos-deploy flow: deploy-rs, with magic rollback).
+#
+# Run it with the host (e.g. fra1-01). It runs two jobs, each waiting for your approval in the production
+# environment:
+#
+# 1. check: builds the host's system and shows what deploying it would change (which services start, stop or
+#    restart). Nothing changes on the host. Read it in the job's log.
+# 2. deploy: deploys it, then checks the host runs it, healthy, with its sites answering. If the new system breaks
+#    SSH or networking, the host rolls back to the old one by itself.
+#
+# See stoating-around's docs/digitalocean.md (§10) for what it needs.
+
+name: Deploy a host
+
+on:
+  workflow_dispatch:
+    inputs:
+      node:
+        description: The host, e.g. fra1-01
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    permissions:
+      contents: read
+      id-token: write
+    # Pinned to a flow-bucket commit: no later push to flow-bucket reaches the key. Move it on purpose.
+    uses: stoating/flow-bucket/.github/workflows/nixos-deploy.yml@c58af4c60b25ee09a8c6c08808f3ca505ab473e9 # 2027-01-01
+    with:
+      config: .github/flow/nixos-deploy/ci.edn
+      node: ${{ inputs.node }}
+    secrets:
+      ssh-key: ${{ secrets.PROVISION_SSH_KEY }}
